@@ -23,7 +23,6 @@ __all__ = [
     "download_media",
     "ensure_right",
     "file_info",
-    "is_admin",
     "items",
     "resolve_local_file",
     "short_guid",
@@ -107,18 +106,6 @@ async def ensure_right(ctx: Context, right: str | None = None) -> None:
         raise UserError("error.not_admin")
     if right is not None and ALL_RIGHTS not in rights and right not in rights:
         raise UserError("error.no_permission", right=right)
-
-
-async def is_admin(app: Application, chat_guid: str, user_guid: str) -> bool:
-    """Whether ``user_guid`` is an admin of the chat (cached for a minute)."""
-    key = f"admin:{chat_guid}:{user_guid}"
-    cached = app.cache.get(key)
-    if isinstance(cached, bool):
-        return cached
-    result = await app.client.call(app.client.raw.user_is_admin, chat_guid, user_guid, idempotent=True)
-    value = bool(result)
-    app.cache.set(key, value, RIGHTS_TTL)
-    return value
 
 
 async def display_name(app: Application, guid: str) -> str:

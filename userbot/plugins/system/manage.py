@@ -317,7 +317,8 @@ async def confirm_command(ctx: Context) -> None:
         await ctx.respond(ctx.t("confirm.none"))
         return
     result = await pending.action()
-    await ctx.respond(result or ctx.t("confirm.done"))
+    if result is not None:
+        await ctx.respond(result or ctx.t("confirm.done"))
 
 
 @command(

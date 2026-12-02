@@ -224,13 +224,24 @@ class Context(_Base):
             raise UserError("error.reply_required")
         return replied
 
+    @staticmethod
+    def looks_like_user(value: str | None) -> bool:
+        """Whether an argument is a user reference (``u0...`` guid or ``@username``)."""
+        return bool(value) and (str(value).startswith("@") or (str(value).startswith("u0") and len(str(value)) > 10))
+
     async def resolve_user(self, value: str | None = None, use_reply: bool = True) -> str | None:
-        """Turn ``u0...``, ``@username`` or the replied message into a user guid."""
+        """Turn ``u0...``, ``@username`` or the replied message into a user guid.
+
+        Plain words are not treated as usernames, so ``.warn spamming`` while
+        replying warns the replied author with the reason "spamming".
+        """
+        if value and not self.looks_like_user(value) and use_reply and self.reply_message_id:
+            value = None
         if value:
             candidate = value.strip()
             if candidate.startswith("u0") and len(candidate) > 10:
                 return candidate
-            if candidate.startswith("@") or candidate.replace("_", "").isalnum():
+            if candidate.startswith("@"):
                 username = candidate.lstrip("@")
                 result = await self.client.call(self.api.get_object_by_username, username, idempotent=True)
                 guid = result.find_keys(("user_guid", "object_guid")) if result is not None else None
@@ -252,7 +263,15 @@ class Context(_Base):
         return guid
 
     async def confirm(self, description: str, action: Callable[[], Awaitable[str | None]]) -> None:
-        """Ask the user to confirm ``action`` with ``.confirm`` before it runs."""
+        """Ask the user to confirm ``action`` with ``.confirm`` before it runs.
+
+        The owner may skip the question deliberately with the ``--yes`` flag.
+        """
+        if self.args.flag("yes") and self.is_owner:
+            result = await action()
+            if result is not None:
+                await self.respond(result or self.t("confirm.done"))
+            return
         pending = self.app.confirmations.request(self.chat_guid, self.author_guid, description, action)
         prefix = self.app.prefixes[0]
         seconds = int(self.app.confirmations.timeout)

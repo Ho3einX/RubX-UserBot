@@ -226,3 +226,14 @@ async def bare_app(tmp_path: Path, fake: FakeRubX, monkeypatch: pytest.MonkeyPat
     await app.prefs.set("language", "en")
     yield app
     await app.shutdown()
+
+
+@pytest.fixture(autouse=True)
+def reset_plugin_state() -> None:
+    """Module-level rate limiters and trackers of built-in plugins start empty in every test."""
+    from userbot.plugins.groups import social
+    from userbot.plugins.moderation import engine
+
+    for limiter in (social.filter_limiter, social.greeting_limiter, social.report_limiter):
+        limiter.reset()
+    engine.reset_state()
