@@ -45,7 +45,6 @@ PREFERENCES: dict[str, PrefSpec] = {
     "public_cooldown": PrefSpec(
         5, int, minimum=0, maximum=3600, description="Seconds between public commands per user"
     ),
-    "log_chat_errors": PrefSpec(True, bool, description="Show error ids in chat when a command fails"),
 }
 
 

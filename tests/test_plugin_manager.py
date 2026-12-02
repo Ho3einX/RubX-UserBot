@@ -162,3 +162,17 @@ async def test_plugin_config_and_handles(bare_app: Application) -> None:
     assert (await handle.get_config())["greeting"] == "yo"
     with pytest.raises(KeyError):
         await handle.set_config("unknown", 1)
+
+
+async def test_example_plugin_installs(bare_app: Application, fake: FakeRubX) -> None:
+    from pathlib import Path
+
+    from userbot.core.plugin_manager import PluginInfo
+
+    source = (Path(__file__).resolve().parent.parent / "examples" / "hello_plugin.py").read_bytes()
+    bare_app.plugins.plugins["system"] = PluginInfo(name="system", loaded=True)
+    staged = bare_app.plugins.stage("hello_plugin.py", source)
+    assert staged.commands == ["hello"]
+    await bare_app.plugins.approve("hello_plugin", staged.sha256)
+    await bare_app.dispatcher.handle_update(make_update(fake, ".hello Ali"))
+    assert fake.called("edit_message")[0][0][2] == "Hello, Ali! (I have seen 0 messages)"

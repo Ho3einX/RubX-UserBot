@@ -10,7 +10,7 @@ import sys
 import tokenize
 from pathlib import Path
 
-DEFAULT_ROOTS = ("userbot", "tests", "scripts", "main.py")
+DEFAULT_ROOTS = ("userbot", "tests", "scripts", "examples", "main.py")
 
 
 def comments(path: Path) -> list[tuple[int, str]]:

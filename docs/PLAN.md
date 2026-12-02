@@ -45,6 +45,25 @@ Facts the userbot relies on:
    API client). `.location` and `.contact` are omitted.
 6. No presence (set online) API. `.online` is redefined honestly (see matrix).
 7. No account-age or verification signal, so `.antifake` is omitted.
+8. `forward_messages` does not resolve `"me"` (unlike `send_message`), so the
+   userbot passes the account guid explicitly for Saved Messages.
+9. Without an image/video extra (Pillow, OpenCV or MoviePy), RubX's
+   `_build_file_inline` falls back to type `File`, so photos and videos are
+   delivered as documents. Documented in INSTALLATION and TROUBLESHOOTING.
+10. `Client.download` buffers the whole file in memory (with an optional
+    `save_as`); there is no streaming download API. Media commands therefore
+    check the size against `max_upload_mb` before downloading.
+11. Under this project's strict mypy settings RubX's own sources report a few
+    typing errors (`rubx/filters`, `rubx/types/update.py`, `rubx/bot`); the
+    userbot imports RubX with `follow_imports = "silent"`.
+
+### Naming decisions
+
+* `.quote` is the Messaging quote block; the Fun random quote is `.quotes`.
+* `.tasks`, `.remind` and `.choose` appear in two categories of the brief and
+  are implemented once (System, Automation and Utilities respectively).
+* Extra commands needed by the design: `.confirm`, `.abort`, `.sudo`,
+  `.install`, `.uninstall`, `.errors`, `.health`, `.autoformat`.
 
 ## 2. Architecture
 

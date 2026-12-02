@@ -65,7 +65,11 @@ class ExternalHTTP:
             async with session.get(url, params=params) as response:
                 if response.status >= 400:
                     raise ServiceError(f"HTTP {response.status}")
-                data = await response.content.read(MAX_BYTES + 1)
+                data = bytearray()
+                async for chunk in response.content.iter_chunked(65536):
+                    data.extend(chunk)
+                    if len(data) > MAX_BYTES:
+                        break
         except ServiceError:
             self.failures += 1
             raise

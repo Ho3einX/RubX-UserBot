@@ -1,0 +1,10 @@
+{
+  "session_name": "userbot",
+  "language": "fa",
+  "prefixes": ["."],
+  "log_level": "INFO",
+  "platform": "PWA",
+  "external_services": true,
+  "max_concurrency": 32,
+  "http_timeout": 15
+}
