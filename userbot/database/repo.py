@@ -359,6 +359,29 @@ class JobRepo:
             > 0
         )
 
+    async def set_enabled(self, job_id: int, enabled: bool) -> bool:
+        """Pause or resume a job; resuming refuses a duplicate of an enabled job.
+
+        Raises:
+            DuplicateError: Resuming would duplicate an enabled job.
+        """
+        job = await self.get(job_id)
+        if job is None:
+            return False
+        if enabled and not job.enabled:
+            clash = await self.db.fetchval(
+                "SELECT id FROM jobs WHERE dedupe_key = ? AND enabled = 1 AND id != ?", (job.dedupe_key, job_id)
+            )
+            if clash is not None:
+                raise DuplicateError(f"job {clash} already scheduled")
+        return await self.db.execute("UPDATE jobs SET enabled = ? WHERE id = ?", (int(enabled), job_id)) > 0
+
+    async def of_kind(self, kind: str, include_disabled: bool = True) -> list[Job]:
+        """Jobs of one kind, newest first."""
+        sql = "SELECT * FROM jobs WHERE kind = ?" + ("" if include_disabled else " AND enabled = 1")
+        rows = await self.db.fetchall(sql + " ORDER BY id DESC LIMIT 100", (kind,))
+        return [Job.from_row(row) for row in rows]
+
     async def purge_finished(self, older_than: float) -> int:
         """Delete disabled jobs last touched before ``older_than``."""
         return await self.db.execute(

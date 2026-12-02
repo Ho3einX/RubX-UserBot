@@ -179,9 +179,12 @@ class Dispatcher:
         return None
 
     def _cooldown(self, ctx: Context, spec: CommandSpec, override: dict[str, Any]) -> float:
-        cooldown = float(override.get("cooldown") or spec.cooldown or 0)
-        if ctx.level < Level.OWNER:
-            cooldown = max(cooldown, float(self.app.prefs.get("public_cooldown")))
+        """Seconds the author must still wait; the owner is never throttled by cooldowns."""
+        if ctx.level >= Level.OWNER:
+            return 0.0
+        cooldown = max(
+            float(override.get("cooldown") or spec.cooldown or 0), float(self.app.prefs.get("public_cooldown"))
+        )
         key = f"{spec.name}:{ctx.chat_guid}:{ctx.author_guid}"
         wait = self.cooldowns.remaining(key, cooldown)
         if wait <= 0:

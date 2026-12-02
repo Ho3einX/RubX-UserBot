@@ -117,14 +117,19 @@ async def test_checks_chat_type_reply_args(bare_app: Application, fake: FakeRubX
 
 
 async def test_cooldown(bare_app: Application, fake: FakeRubX) -> None:
-    @command("slow", cooldown=60)
+    @command("slow", cooldown=60, permission=Level.SUDO)
     async def slow(ctx: Context) -> None:
         await ctx.respond("ok")
 
     register(bare_app, slow)
-    await feed(bare_app, fake, ".slow")
-    await feed(bare_app, fake, ".slow")
+    await bare_app.repos.sudo.add(OTHER, int(Level.SUDO))
+    await bare_app.permissions.load(bare_app.repos.sudo)
+    await feed(bare_app, fake, ".slow", author=OTHER, chat=GROUP)
+    await feed(bare_app, fake, ".slow", author=OTHER, chat=GROUP, message_id="501")
     assert texts(fake)[0] == "ok" and "wait" in texts(fake)[1]
+    await feed(bare_app, fake, ".slow", message_id="502")
+    await feed(bare_app, fake, ".slow", message_id="503")
+    assert texts(fake)[2:] == ["ok", "ok"]
 
 
 async def test_errors_are_contained(bare_app: Application, fake: FakeRubX) -> None:

@@ -65,6 +65,10 @@ class FakeRubX:
         """Names of every recorded call in order."""
         return [call for call, _, _ in self.calls]
 
+    def rubino(self) -> FakeRubino:
+        inspect.signature(Client.rubino).bind(None)
+        return FakeRubino(self)
+
     def add_handler(self, func: Any, handler: Any) -> None:
         inspect.signature(Client.add_handler).bind(None, func, handler)
         self.handlers.append((func, handler))
@@ -122,6 +126,39 @@ class FakeRubX:
         if name in ("download", "download_profile_picture"):
             return b"data"
         return Update({"status": "OK"}, self)
+
+
+class FakeRubino:
+    """Stand-in for ``rubx.rubino.Rubino``; calls are recorded on the parent as ``rubino.<name>``."""
+
+    def __init__(self, parent: FakeRubX) -> None:
+        self.parent = parent
+
+    def __getattr__(self, name: str) -> Any:
+        from rubx.rubino import Rubino
+
+        if name.startswith("_"):
+            raise AttributeError(name)
+        real = getattr(Rubino, name, None)
+        if real is None or not callable(real):
+            raise AttributeError(f"rubx.rubino.Rubino has no method {name!r}")
+        signature = inspect.signature(real)
+        parent = self.parent
+
+        async def method(*args: Any, **kwargs: Any) -> Any:
+            signature.bind(None, *args, **kwargs)
+            key = f"rubino.{name}"
+            parent.calls.append((key, args, kwargs))
+            response = parent.responses.get(key)
+            if isinstance(response, BaseException):
+                raise response
+            if callable(response) and not isinstance(response, Update):
+                response = response(*args, **kwargs)
+            if isinstance(response, dict):
+                return Update(response, parent)
+            return response if response is not None else Update({"status": "OK"}, parent)
+
+        return method
 
 
 def make_update(

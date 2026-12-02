@@ -24,6 +24,7 @@ __all__ = [
     "ensure_right",
     "file_info",
     "items",
+    "resolve_chat",
     "resolve_local_file",
     "short_guid",
     "unique_path",
@@ -209,3 +210,20 @@ async def download_media(ctx: Context, message: Update, progress: bool = True) -
 async def write_file(path: Path, data: bytes) -> None:
     """Write bytes without blocking the event loop."""
     await asyncio.to_thread(path.write_bytes, data)
+
+
+async def resolve_chat(ctx: Context, value: str) -> str:
+    """Chat guid from ``me``, a guid or a ``@username``."""
+    text = value.strip()
+    if text in ("me", "saved", "cloud"):
+        guid = ctx.app.client.guid
+        if not guid:
+            raise UserError("error.not_found")
+        return guid
+    if text[:2] in ("u0", "g0", "c0", "b0", "s0") and len(text) > 10:
+        return text
+    result = await ctx.client.call(ctx.api.get_object_by_username, text.lstrip("@"), idempotent=True)
+    guid = result.find_keys(("object_guid", "user_guid", "group_guid", "channel_guid")) if result else None
+    if not isinstance(guid, str) or not guid:
+        raise UserError("error.user_not_found", user=text)
+    return guid
