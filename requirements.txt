@@ -1,0 +1,2 @@
+rubx @ git+https://github.com/Ho3einX/RubX.git
+rich>=13

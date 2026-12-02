@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rubx-userbot"
+version = "1.0.0"
+description = "A modular, plugin-based Rubika userbot built on the RubX library"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Hossein", email = "ho3einx81@gmail.com" }]
+dependencies = [
+    "rubx @ git+https://github.com/Ho3einX/RubX.git",
+    "rich>=13",
+]
+
+[project.optional-dependencies]
+media = ["Pillow>=10"]
+qr = ["qrcode>=7"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5", "mypy>=1.10"]
+
+[project.scripts]
+rubx-userbot = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["userbot*"]
+
+[tool.setuptools.package-data]
+userbot = ["locales/*.json", "database/migrations/*.sql"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC"]
+ignore = ["RUF001", "RUF002", "RUF003", "B008", "UP040", "SIM114", "SIM105"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_ignores = true
+files = ["userbot", "main.py"]
+
+[[tool.mypy.overrides]]
+module = ["rubx", "rubx.*"]
+follow_imports = "silent"
+
+[[tool.mypy.overrides]]
+module = ["qrcode.*", "PIL.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["live: needs a real logged-in Rubika session (opt-in)"]
