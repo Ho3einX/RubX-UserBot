@@ -43,6 +43,7 @@ class FakeRubX:
         self.private_key = "PRIVATEKEYMATERIAL0123456789"
         self.user_agent = Client.USER_AGENT
         self.platform = "PWA"
+        self.is_connected = True
         self.markdown = Markdown()
         self.calls: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = []
         self.responses: dict[str, Any] = {}

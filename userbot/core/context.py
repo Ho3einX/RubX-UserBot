@@ -114,6 +114,16 @@ class _Base:
         """Translated string in the current language."""
         return self.app.i18n.get(self.lang, key, **values)
 
+    def when(self, stamp: Any, pattern: str = "%Y-%m-%d %H:%M") -> str:
+        """A timestamp formatted in the configured time zone."""
+        from userbot.core.timeparse import format_time
+
+        try:
+            value = float(stamp)
+        except (TypeError, ValueError):
+            return "-"
+        return format_time(value, str(self.app.prefs.get("timezone")), pattern)
+
     @property
     def fmt(self) -> Formatter:
         """Formatter in the current theme."""
