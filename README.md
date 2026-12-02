@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.png" alt="RubX Self, a Rubika userbot built on RubX" width="100%">
+</p>
+
 # RubX Userbot
 
 A modular, plugin-based **Rubika userbot** (self-bot) built on

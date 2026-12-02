@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050b1a"/>
+      <stop offset="0.55" stop-color="#0a1736"/>
+      <stop offset="1" stop-color="#0d2457"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.45" r="0.45">
+      <stop offset="0" stop-color="#2f7bff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#2f7bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#8ab8ff"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1d3a78" stroke-width="1" stroke-opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="400" fill="url(#bg)"/>
+  <rect width="1280" height="400" fill="url(#grid)"/>
+  <rect width="1280" height="400" fill="url(#glow)"/>
+  <g transform="translate(880 200)">
+    <circle r="128" fill="none" stroke="#2f7bff" stroke-opacity="0.25" stroke-width="2"/>
+    <circle r="96" fill="none" stroke="#5c9bff" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="6 10"/>
+    <polygon points="0,-70 61,-35 61,35 0,70 -61,35 -61,-35" fill="#0b1d45" stroke="#4d8fff" stroke-width="3"/>
+    <path d="M-26 -26 L26 26 M26 -26 L-26 26" stroke="#e8f1ff" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <rect x="1010" y="96" width="210" height="208" rx="14" fill="#071230" fill-opacity="0.85" stroke="#1f4fae" stroke-width="1.5"/>
+  <circle cx="1032" cy="118" r="5" fill="#ff5f6b"/><circle cx="1050" cy="118" r="5" fill="#ffc24b"/><circle cx="1068" cy="118" r="5" fill="#3ddc97"/>
+  <g font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="17">
+    <text x="1030" y="160" fill="#5c9bff">.ping</text>
+    <text x="1030" y="186" fill="#cfe0ff">Pong! 42 ms</text>
+    <text x="1030" y="222" fill="#5c9bff">.help</text>
+    <text x="1030" y="248" fill="#cfe0ff">231 commands</text>
+    <text x="1030" y="274" fill="#cfe0ff">11 plugins</text>
+  </g>
+  <g font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="80" y="150" font-size="22" letter-spacing="6" fill="#5c9bff" font-weight="bold">RUBIKA USERBOT</text>
+    <text x="76" y="238" font-size="96" font-weight="bold" fill="url(#title)">RubX Self</text>
+    <rect x="80" y="262" width="120" height="5" rx="2.5" fill="#2f7bff"/>
+    <text x="80" y="306" font-size="24" fill="#a9c4f5">Modular. Async. Plugin-powered. Built on RubX.</text>
+    <text x="80" y="344" font-size="18" fill="#6f8fca">Python 3.10+  ·  SQLite  ·  Persian and English  ·  v1.0.0</text>
+  </g>
+</svg>
